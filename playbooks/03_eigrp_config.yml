@@ -1,0 +1,20 @@
+---
+- name: Configure the three required project loopbacks and EIGRP AS 100
+  hosts: routers
+  gather_facts: false
+
+  tasks:
+    - name: Configure the three required project loopbacks
+      cisco.ios.ios_config:
+        parents: "interface {{ item.name }}"
+        lines: "{{ item.commands }}"
+        save_when: modified
+      loop: "{{ loopbacks }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Configure EIGRP autonomous system 100
+      cisco.ios.ios_config:
+        parents: router eigrp 100
+        lines: "{{ eigrp_commands }}"
+        save_when: modified
