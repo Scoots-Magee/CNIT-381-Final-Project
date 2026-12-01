@@ -1,0 +1,54 @@
+---
+- name: Configure base settings and interfaces on the routers
+  hosts: routers
+  gather_facts: false
+
+  tasks:
+    - name: Set hostname and login banner
+      cisco.ios.ios_config:
+        lines:
+          - "hostname {{ inventory_hostname }}"
+          - "banner motd @Authorized access only@"
+        save_when: modified
+
+    - name: Configure router interfaces and IP addresses
+      cisco.ios.ios_config:
+        parents: "interface {{ item.name }}"
+        lines: "{{ item.commands }}"
+        save_when: modified
+      loop: "{{ interfaces }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Configure static routes needed for initial management reachability
+      cisco.ios.ios_config:
+        lines: "{{ management_routes }}"
+        save_when: modified
+      when: management_routes | length > 0
+
+- name: Configure base settings and management interfaces on the switches
+  hosts: switches
+  gather_facts: false
+
+  tasks:
+    - name: Set hostname and login banner
+      cisco.ios.ios_config:
+        lines:
+          - "hostname {{ inventory_hostname }}"
+          - "banner motd @Authorized access only@"
+        save_when: modified
+
+    - name: Configure the switch management SVI
+      cisco.ios.ios_config:
+        parents: interface Vlan99
+        lines:
+          - description Management SVI
+          - "ip address {{ management_ip }} 255.255.255.0"
+          - no shutdown
+        save_when: modified
+
+    - name: Set the switch management default gateway
+      cisco.ios.ios_config:
+        lines:
+          - ip default-gateway 10.0.99.1
+        save_when: modified

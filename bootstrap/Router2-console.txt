@@ -1,0 +1,32 @@
+enable
+configure terminal
+hostname Router2
+ip domain-name cnit381.local
+username ansible privilege 15 secret meow
+crypto key generate rsa modulus 2048
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+exit
+
+# Minimum link back to Router1 for SSH/Ansible management reachability.
+interface GigabitEthernet0/0/0
+ description Initial management path to Router1
+ ip address 10.1.1.2 255.255.255.252
+ no shutdown
+exit
+
+# Router2's management address is a /32 loopback.
+# This is separate from its three required project loopbacks created by Ansible.
+interface Loopback99
+ description Management address for SSH and Ansible
+ ip address 10.0.99.2 255.255.255.255
+ no shutdown
+exit
+
+# Return route to the management VLAN through Router1.
+ip route 10.0.99.0 255.255.255.0 10.1.1.1
+
+end
+

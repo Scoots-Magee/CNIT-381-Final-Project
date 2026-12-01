@@ -1,0 +1,51 @@
+enable
+configure terminal
+hostname Switch1
+ip domain-name cnit381.local
+username ansible privilege 15 secret meow
+crypto key generate rsa modulus 2048
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+exit
+
+# Only management VLAN 99 is created during bootstrap.
+vlan 99
+ name MANAGEMENT
+exit
+
+# Initial trunk to Router1 carries management VLAN 99 only.
+interface GigabitEthernet1/0/1
+ description Bootstrap trunk to Router1
+ switchport mode trunk
+ switchport trunk allowed vlan 99
+ no shutdown
+exit
+
+# Initial inter-switch trunk carries management VLAN 99 only.
+interface GigabitEthernet1/0/2
+ description Bootstrap inter-switch trunk to Switch2
+ switchport mode trunk
+ switchport trunk allowed vlan 99
+ no shutdown
+exit
+
+# DEVASC VM connects to this port (use one switch port 23 at a time).
+interface GigabitEthernet1/0/23
+ description DEVASC management endpoint
+ switchport mode access
+ switchport access vlan 99
+ spanning-tree portfast
+ no shutdown
+exit
+
+interface Vlan99
+ description Switch1 management SVI
+ ip address 10.0.99.4 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 10.0.99.1
+
+end
+

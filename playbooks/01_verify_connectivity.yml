@@ -1,0 +1,10 @@
+---
+- name: Verify SSH connectivity to all five devices
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Run a basic show command on each device
+      cisco.ios.ios_command:
+        commands:
+          - show clock
