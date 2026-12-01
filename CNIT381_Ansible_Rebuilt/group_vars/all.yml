@@ -1,5 +1,0 @@
-ansible_user: ansible
-ansible_password: "{{ lookup('ansible.builtin.env', 'ANSIBLE_PASSWORD') }}"
-
-# remember to set passwod as an environment variable on linux box running ansible
-# export ANSIBLE_PASSWORD='meow'

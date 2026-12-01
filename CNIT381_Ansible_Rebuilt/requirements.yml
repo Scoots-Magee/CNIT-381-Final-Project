@@ -1,3 +1,0 @@
-collections:
-  - name: ansible.netcommon
-  - name: cisco.ios
