@@ -1,0 +1,56 @@
+interfaces:
+- name: GigabitEthernet0/0/0
+  commands:
+  - description Link to Router2
+  - ip address 10.2.2.2 255.255.255.252
+  - no shutdown
+- name: GigabitEthernet0/0/1
+  commands:
+  - description 802.1Q trunk to Switch2
+  - no ip address
+  - no shutdown
+- name: GigabitEthernet0/0/1.20
+  commands:
+  - encapsulation dot1Q 20
+  - description VLAN 20 VOICE gateway
+  - ip address 10.0.20.1 255.255.255.0
+  - no shutdown
+- name: GigabitEthernet0/0/1.99
+  commands:
+  - encapsulation dot1Q 99
+  - description VLAN 99 MANAGEMENT address
+  - ip address 10.0.99.3 255.255.255.0
+  - no shutdown
+- name: GigabitEthernet0/0/2
+  commands:
+  - description Direct backup link to Router1
+  - ip address 10.3.3.2 255.255.255.252
+  - delay 10000
+  - no shutdown
+management_routes: []
+loopbacks:
+- name: Loopback0
+  commands:
+  - description Router3 project loopback 0
+  - ip address 10.255.3.1 255.255.255.255
+  - no shutdown
+- name: Loopback1
+  commands:
+  - description Router3 project loopback 1
+  - ip address 10.255.3.2 255.255.255.255
+  - no shutdown
+- name: Loopback2
+  commands:
+  - description Router3 project loopback 2
+  - ip address 10.255.3.3 255.255.255.255
+  - no shutdown
+eigrp_commands:
+- eigrp router-id 3.3.3.3
+- passive-interface default
+- no passive-interface GigabitEthernet0/0/0
+- no passive-interface GigabitEthernet0/0/2
+- network 10.2.2.0 0.0.0.3
+- network 10.3.3.0 0.0.0.3
+- network 10.0.20.0 0.0.0.255
+- network 10.255.3.0 0.0.0.255
+- no auto-summary
