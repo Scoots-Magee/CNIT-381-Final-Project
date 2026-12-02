@@ -27,7 +27,8 @@ interfaces:
   - ip address 10.3.3.2 255.255.255.252
   - delay 10000
   - no shutdown
-management_routes: []
+management_routes:
+- ip route 10.0.99.0 255.255.255.0 10.1.1.1
 loopbacks:
 - name: Loopback0
   commands:
