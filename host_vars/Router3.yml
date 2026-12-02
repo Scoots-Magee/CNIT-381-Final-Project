@@ -21,7 +21,7 @@ interfaces:
   - description VLAN 99 MANAGEMENT address
   - ip address 10.0.99.3 255.255.255.0
   - no shutdown
-- name: GigabitEthernet0/0/2
+- name: Serial0/0/0
   commands:
   - description Direct backup link to Router1
   - ip address 10.3.3.2 255.255.255.252
@@ -49,7 +49,7 @@ eigrp_commands:
 - eigrp router-id 3.3.3.3
 - passive-interface default
 - no passive-interface GigabitEthernet0/0/0
-- no passive-interface GigabitEthernet0/0/2
+- no passive-interface Serial0/0/0
 - network 10.2.2.0 0.0.0.3
 - network 10.3.3.0 0.0.0.3
 - network 10.0.20.0 0.0.0.255
