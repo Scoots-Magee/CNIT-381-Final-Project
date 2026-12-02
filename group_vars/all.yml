@@ -1,5 +1,8 @@
 ansible_user: ansible
 ansible_password: meow
 
+<<<<<<< HEAD
 # remember to set passwod as an environment variable on linux box running ansible
 # export ANSIBLE_PASSWORD='meow'
+=======
+>>>>>>> f2336ae5ceea2db507e4115ff5e65176c52b5e1b
