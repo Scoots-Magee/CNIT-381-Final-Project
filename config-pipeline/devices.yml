@@ -7,8 +7,8 @@ devices:
   interfaces:
   - name: GigabitEthernet0/0/0
     description: Link to Router2
-    address: 10.1.1.10/30
-  - name: GigabitEthernet0/0/2
+    address: 10.1.1.1/30
+  - name: Serial0/0/0
     description: Alternate EIGRP link to Router3
     address: 10.3.3.1/30
     delay: 100000
@@ -39,7 +39,7 @@ devices:
     passive_default: true
     active_interfaces:
     - GigabitEthernet0/0/0
-    - GigabitEthernet0/0/2
+    - Serial0/0/0
     networks:
     - 10.1.1.0 0.0.0.3
     - 10.3.3.0 0.0.0.3
@@ -89,7 +89,7 @@ devices:
   - name: GigabitEthernet0/0/0
     description: Link to Router2
     address: 10.2.2.2/30
-  - name: GigabitEthernet0/0/2
+  - name: Serial0/0/0
     description: Alternate EIGRP link to Router1
     address: 10.3.3.2/30
     delay: 100000
@@ -120,7 +120,7 @@ devices:
     passive_default: true
     active_interfaces:
     - GigabitEthernet0/0/0
-    - GigabitEthernet0/0/2
+    - Serial0/0/0
     networks:
     - 10.2.2.0 0.0.0.3
     - 10.3.3.0 0.0.0.3
