@@ -107,6 +107,5 @@ During manual bootstrap, the switch trunks initially allow only VLAN 99 so manag
 
 ## NTP and logging
 
-- **NTP Hostname:** `://google.com`
 - **NTP IP Address:** `216.239.35.0`
 - **Logging Buffer:** `16384` bytes on all five devices
