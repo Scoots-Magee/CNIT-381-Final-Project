@@ -4,8 +4,6 @@ This document is the master reference for the selected physical cabling, managem
 
 ## Device names and lab credentials
 
-Use these device hostnames consistently in IOS, `inventory.ini`, and the `host_vars/` filenames:
-
 - `Router1`
 - `Router2`
 - `Router3`
@@ -14,11 +12,11 @@ Use these device hostnames consistently in IOS, `inventory.ini`, and the `host_v
 
 All five devices use the same classroom-lab SSH login:
 
-- Username: `cisco`
+- Username: `ansible`
 - Password: `meow`
 - Privilege level: `15`
 
-These are intentionally simple credentials for an isolated classroom pod only. Do not reuse them outside the lab.
+These are intentionally simple credentials for an isolated classroom pod only.
 
 ## Physical cabling
 
@@ -32,22 +30,12 @@ These are intentionally simple credentials for an isolated classroom pod only. D
 | Switch1 Gi1/0/2 | Switch2 Gi1/0/2 | Inter-switch trunk |
 | DEVASC VM NIC | Switch1 or Switch2 Gi1/0/23 | Management access port; connect to one switch at a time |
 
-Verify interface IDs on the real devices before pasting commands. Catalyst 3650 stack/member numbering and serial module slot numbers can differ from the assumed port names above.
-
-## Router roles
-
-- Router1: main-site router and management VLAN gateway (`10.0.99.1`).
-- Router2: ISP/transit router (`10.0.99.2/24` on the cheat sheet, or `10.0.99.2/32` via Loopback99 for Ansible management).
-- Router3: remote-site router and management VLAN address (`10.0.99.3`).
-
-The assignment's network-diagram requirement specifies a router triangle (`R1-R2-R3-R1`). Router2 is the preferred path between sites R1 & R3, while the direct R1–R3 serial link (`Se0/0/0`) serves as an alternate path (configured with higher EIGRP delay at both ends). EIGRP remains enabled on all three router-to-router links so each router forms two neighbors.
-
 ## Management VLAN 99
 
 | Device | Management interface | IP address |
 |---|---|---|
 | Router1 | Gi0/0/1.99 | 10.0.99.1/24 |
-| Router2 | Loopback99 (or routed management) | 10.0.99.2/24 (or 10.0.99.2/32) |
+| Router2 | Loopback99 | 10.0.99.2/24 |
 | Router3 | Gi0/0/1.99 | 10.0.99.3/24 |
 | Switch1 | VLAN 99 SVI | 10.0.99.4/24 |
 | Switch2 | VLAN 99 SVI | 10.0.99.5/24 |
@@ -55,18 +43,7 @@ The assignment's network-diagram requirement specifies a router triangle (`R1-R2
 
 - **DEVASC Gateway:** `10.0.99.1`
 
-If using a `/32` host address on Router2's Loopback99 rather than a `/24` interface in VLAN 99, DEVASC requires a more-specific host route to reach Router2 through Router1:
 
-```bash
-sudo ip route replace 10.0.99.2/32 via 10.0.99.1
-```
-
-Static routes required for bootstrap management reachability when using `/32` on Loopback99:
-
-- Router1: `ip route 10.0.99.2 255.255.255.255 10.1.1.2`
-- Router2: `ip route 10.0.99.0 255.255.255.0 10.1.1.1`
-
-Router2's management Loopback99 is separate from the three project loopbacks required by the assignment.
 
 ## Routed links
 
@@ -127,23 +104,8 @@ During manual bootstrap, the switch trunks initially allow only VLAN 99 so manag
   - Router1: `1.1.1.1`
   - Router2: `2.2.2.2`
   - Router3: `3.3.3.3`
-- **Neighbor Expectations:** Two EIGRP neighbors expected per router, forming on the three router-to-router links (`Gi0/0/0`, `Gi0/0/1`, and `Se0/0/0`). `passive-interface default` is used, with the routed router links explicitly made non-passive to avoid an extra adjacency over shared management VLAN 99.
-- **Advertised Networks:**
-  - Router1 advertises R1–R2, R1–R3, VLAN 10, and its three project loopbacks.
-  - Router2 advertises R1–R2, R2–R3, and its three project loopbacks.
-  - Router3 advertises R2–R3, R1–R3, VLAN 20, and its three project loopbacks.
 
 ## NTP and logging
 
-- **NTP Hostname:** `://google.com`
 - **NTP IP Address:** `216.239.35.0`
 - **Logging Buffer:** `16384` bytes on all five devices
-
-## Important assumptions to verify
-
-1. The physical port map above matches the actual patch cables.
-2. Router Ethernet interface identifiers are `GigabitEthernet0/0/0` and `/0/1`, the R1–R3 link is `Serial0/0/0`, switch uplinks are `GigabitEthernet1/0/1` and `/1/0/2`, and DEVASC endpoint ports are `/1/0/23`.
-3. The DEVASC VM's lab-facing adapter can be bridged to one switch's `Gi1/0/23` and assigned `10.0.99.10/24` with gateway `10.0.99.1`.
-4. The inter-switch trunk is VLAN 99 only; both router-facing trunks allow VLANs 10, 20, and 99.
-5. EIGRP metrics should prefer the R1–R2–R3 path because the direct R1–R3 serial link (`Se0/0/0`) has naturally lower bandwidth / increased delay. Verify actual routes and metrics on the devices with `show ip route` and `show ip eigrp topology`. The direct link remains an alternate path rather than a disabled link.
-6. Confirm whether Router2 management uses `10.0.99.2/32` on `Loopback99` (requiring static routes for bootstrap reachability) or `10.0.99.2/24` as listed on the cheat sheet.
