@@ -7,7 +7,7 @@ devices:
   interfaces:
   - name: GigabitEthernet0/0/0
     description: Link to Router2
-    address: 10.1.1.1/30
+    address: 10.1.1.2/30
   - name: Serial0/0/0
     description: Alternate EIGRP link to Router3
     address: 10.3.3.1/30
